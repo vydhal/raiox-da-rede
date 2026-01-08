@@ -1,0 +1,91 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  SUPERADMIN
+  GESTOR
+  RECENSEADOR
+}
+
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  password  String
+  name      String
+  role      Role     @default(GESTOR)
+  schoolId  String?
+  school    School?  @relation(fields: [schoolId], references: [id])
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model School {
+  id             String      @id @default(uuid())
+  inep           String      @unique
+  name           String
+  neighborhood   String?
+  totalClassrooms Int?
+  totalCapacity  Int?
+  
+  // Modalities from "Dados Gerais..."
+  hasEarlyYears  Boolean     @default(false)
+  hasFinalYears  Boolean     @default(false)
+  hasEJA         Boolean     @default(false)
+  hasIntegral    Boolean     @default(false)
+  hasInfant      Boolean     @default(false)
+
+  users          User[]
+  classrooms     Classroom[]
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+}
+
+model Classroom {
+  id                String   @id @default(uuid())
+  name              String
+  schoolId          String
+  school            School   @relation(fields: [schoolId], references: [id])
+  capacity          Int      @default(0)
+  currentOccupation String?  // Tipo de Ocupação (Atual)
+  
+  // Morning
+  seriesMorning     String?
+  studentsMorning   Int      @default(0)
+
+  // Afternoon
+  seriesAfternoon   String?
+  studentsAfternoon Int      @default(0)
+
+  // Night
+  seriesNight       String?
+  studentsNight     Int      @default(0)
+
+  // Integral
+  seriesIntegral    String?
+  studentsIntegral  Int      @default(0)
+
+  // 2026 Projection
+  occupation2026     String? // Tipo de Ocupação (2026)
+  projSeriesMorning  String?
+  projSeriesAfternoon String?
+  projSeriesNight    String?
+  projSeriesIntegral String?
+
+  // Infrastructure
+  isAccessible      Boolean  @default(false) // Sala Adaptada
+  hasTV             Boolean  @default(false)
+  hasInternet       Boolean  @default(false)
+  hasAC             Boolean  @default(false) // Ar Cond.
+  hasCeiling        Boolean  @default(false) // Forro
+  hasBathroom       Boolean  @default(false)
+  
+  chairs            Int?     // Nº de Cadeiras
+
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+}
